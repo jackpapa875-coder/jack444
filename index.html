@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Passport Photo Maker — 300 DPI Print-Ready Studio</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- jsPDF CDN for 300 DPI A4 Sheet PDF Generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="min-h-screen font-sans bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100 selection:bg-indigo-100 selection:text-indigo-800 transition-colors duration-300">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 px-5 py-3.5 rounded-2xl shadow-2xl border backdrop-blur-md bg-white/95 border-slate-100 text-slate-800 dark:bg-slate-900/95 dark:border-slate-800 dark:text-slate-100">
+    <i id="toast-icon" data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500 shrink-0"></i>
+    <span id="toast-message" class="text-sm font-medium"></span>
+  </div>
+
+  <!-- NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 backdrop-blur-lg border-b bg-white/90 border-slate-100 dark:bg-slate-950/90 dark:border-slate-800 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#home" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-200/30 group-hover:scale-105 transition-transform">
+          <i data-lucide="camera" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-bold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 dark:from-blue-400 dark:via-indigo-400 dark:to-purple-400 bg-clip-text text-transparent">
+            Smart Passport Photo Maker
+          </span>
+          <span class="hidden sm:block text-[11px] font-medium -mt-1 text-slate-400">
+            300 DPI Print-Ready Studio
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600 dark:text-slate-300">
+        <a href="#home" class="hover:text-indigo-500 transition-colors">Home</a>
+        <a href="#photo-maker" class="hover:text-indigo-500 transition-colors">Photo Maker</a>
+        <a href="#features" class="hover:text-indigo-500 transition-colors">Features</a>
+        <a href="#about" class="hover:text-indigo-500 transition-colors">About Us</a>
+      </nav>
+
+      <!-- Desktop Controls (Phone/PC Mode + Theme + CTA) -->
+      <div class="hidden md:flex items-center gap-2.5">
+        <div class="p-1 rounded-xl border flex items-center gap-1 bg-slate-100/80 border-slate-200 dark:bg-slate-900 dark:border-slate-800">
+          <button id="btn-mode-phone-desktop" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            <span>Phone</span>
+          </button>
+          <button id="btn-mode-pc-desktop" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-sm">
+            <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+            <span>Computer</span>
+          </button>
+        </div>
+
+        <button id="btn-theme-desktop" type="button" class="p-2.5 rounded-xl border transition-all cursor-pointer flex items-center gap-2 text-xs font-semibold bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 dark:bg-slate-900 dark:border-slate-800 dark:text-amber-400 dark:hover:bg-slate-800">
+          <i id="theme-icon-desktop" data-lucide="moon" class="w-4 h-4"></i>
+          <span id="theme-label-desktop">Dark</span>
+        </button>
+
+        <button type="button" onclick="scrollToEditor()" class="px-5 py-2.5 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-md shadow-indigo-500/20 transition-all active:scale-95 cursor-pointer">
+          Create Photo Now
+        </button>
+      </div>
+
+      <!-- Mobile Controls -->
+      <div class="flex items-center gap-1.5 md:hidden">
+        <div class="p-1 rounded-xl border flex items-center gap-0.5 bg-slate-100 border-slate-200 dark:bg-slate-900 dark:border-slate-800">
+          <button id="btn-mode-phone-mobile" type="button" class="px-2 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-sm">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            <span>Phone</span>
+          </button>
+          <button id="btn-mode-pc-mobile" type="button" class="px-2 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all text-slate-600 dark:text-slate-400">
+            <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+            <span>PC</span>
+          </button>
+        </div>
+
+        <button id="btn-theme-mobile" type="button" class="p-2 rounded-xl border transition-colors bg-slate-50 border-slate-200 text-slate-700 dark:bg-slate-900 dark:border-slate-800 dark:text-amber-400" aria-label="Toggle Theme">
+          <i id="theme-icon-mobile" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+
+        <button id="btn-mobile-menu" type="button" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800" aria-label="Toggle Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-nav-drawer" class="hidden md:hidden border-b px-4 pt-2 pb-5 space-y-2 shadow-lg bg-white border-slate-100 dark:bg-slate-950 dark:border-slate-800">
+      <a href="#home" class="mobile-nav-link block px-3 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-indigo-50 dark:text-slate-200 dark:hover:bg-slate-900">Home</a>
+      <a href="#photo-maker" class="mobile-nav-link block px-3 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-indigo-50 dark:text-slate-200 dark:hover:bg-slate-900">Photo Maker</a>
+      <a href="#features" class="mobile-nav-link block px-3 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-indigo-50 dark:text-slate-200 dark:hover:bg-slate-900">Features</a>
+      <a href="#about" class="mobile-nav-link block px-3 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-indigo-50 dark:text-slate-200 dark:hover:bg-slate-900">About Us</a>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section id="home" class="relative overflow-hidden pt-10 pb-12 sm:pt-16 sm:pb-16">
+    <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[340px] bg-gradient-to-r from-blue-100/70 via-indigo-100/60 to-purple-100/70 dark:from-blue-900/30 dark:via-indigo-900/30 dark:to-purple-900/30 blur-3xl rounded-full pointer-events-none -z-10"></div>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-xs sm:text-sm font-semibold mb-6 bg-indigo-50 border-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:border-indigo-800/60 dark:text-indigo-300">
+        <i data-lucide="shield" class="w-4 h-4 text-indigo-500"></i>
+        <span>100% Browser-Based Privacy • Instant 300 DPI Export</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-slate-900 dark:text-white">
+        Create Your
+        <span class="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 bg-clip-text text-transparent">
+          Passport Size Photo
+        </span>
+        Online
+      </h1>
+
+      <p class="mt-4 sm:mt-6 text-base sm:text-xl max-w-2xl mx-auto leading-relaxed text-slate-600 dark:text-slate-400">
+        Upload your photo, select your required size, edit and download in seconds. Generate print-ready A4 sheets with automatic background removal.
+      </p>
+
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button type="button" onclick="scrollToEditor()" class="w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-bold text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-xl shadow-indigo-500/25 transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+          <i data-lucide="camera" class="w-5 h-5"></i>
+          Create Passport Photo
+        </button>
+
+        <button id="btn-hero-sample" type="button" class="w-full sm:w-auto px-6 py-4 rounded-2xl text-base font-semibold border transition-all flex items-center justify-center gap-2 cursor-pointer bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-200 dark:hover:border-indigo-500/50 dark:hover:bg-slate-800">
+          <i data-lucide="sparkles" class="w-4 h-4 text-purple-500"></i>
+          Try With Sample Portrait
+        </button>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+        <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> India (35×45mm) & US (2×2 in)</span>
+        <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> White, Blue & Grey Backdrops</span>
+        <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> A4 Sheet (4 to 24 Photos)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN PASSPORT PHOTO EDITOR WORKSPACE -->
+  <section id="photo-maker" class="py-4 sm:py-10 px-2 sm:px-6 lg:px-8 mx-auto max-w-7xl transition-all duration-300">
+    <!-- Hidden File Input -->
+    <input id="file-input" type="file" accept="image/jpeg,image/jpg,image/png,image/webp" class="hidden" />
+
+    <div id="studio-shell" class="border shadow-xl overflow-hidden transition-all duration-300 rounded-3xl bg-white border-slate-200/80 shadow-slate-200/50 dark:bg-slate-900 dark:border-slate-800 dark:shadow-black/40">
+      <!-- Top Studio Toolbar -->
+      <div class="border-b px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2 bg-slate-50/80 border-slate-200/80 dark:bg-slate-900/90 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="studio-title" class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+            Passport Studio Workspace
+          </span>
+          <span id="studio-dim-badge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+            35 × 45 mm (413 × 531 px @ 300 DPI)
+          </span>
+        </div>
+
+        <!-- Quick Photo Action Buttons -->
+        <div id="studio-quick-actions" class="hidden items-center gap-1.5">
+          <button type="button" onclick="document.getElementById('file-input').click()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 border transition-colors cursor-pointer bg-white border-slate-200 text-indigo-600 hover:bg-indigo-50 dark:bg-slate-800 dark:border-slate-700 dark:text-indigo-300 dark:hover:bg-slate-700" title="Replace Photo">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>Change</span>
+          </button>
+          <button id="btn-reset-all" type="button" class="p-1.5 rounded-xl border transition-colors cursor-pointer bg-white border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700" title="Reset Edits">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="btn-delete-photo" type="button" class="p-1.5 rounded-xl border transition-colors cursor-pointer bg-white border-slate-200 text-rose-500 hover:bg-rose-50 dark:bg-slate-800 dark:border-slate-700 dark:text-rose-400 dark:hover:bg-rose-950/50" title="Remove Photo">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Studio Grid -->
+      <div id="studio-grid" class="grid grid-cols-1 lg:grid-cols-12">
+        <!-- CONTROLS PANEL -->
+        <div id="studio-controls-col" class="lg:col-span-5 border-b lg:border-b-0 lg:border-r p-4 sm:p-6 space-y-6 transition-colors bg-white border-slate-200/80 dark:bg-slate-900 dark:border-slate-800">
+          <!-- Step 1: Passport Size Selector -->
+          <div>
+            <label for="preset-select" class="block text-xs font-bold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400">
+              1. Select Passport / Visa Size
+            </label>
+            <div class="relative">
+              <select id="preset-select" class="w-full appearance-none rounded-2xl border px-4 py-3 pr-10 text-sm font-semibold focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 transition-all cursor-pointer border-slate-200 bg-slate-50/70 text-slate-800 focus:bg-white dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:focus:bg-slate-800">
+                <option value="in-passport">India Passport — 35 × 45 mm</option>
+                <option value="us-passport">US Passport / Visa — 2 × 2 inches (51 × 51 mm)</option>
+                <option value="uk-passport">UK & EU Passport — 35 × 45 mm</option>
+                <option value="visa-photo">Schengen / Standard Visa — 35 × 45 mm</option>
+                <option value="canada-visa">Canada Passport / Visa — 50 × 70 mm</option>
+                <option value="custom">Custom Size — Custom Dimensions</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
+
+            <!-- Custom Dimensions Box -->
+            <div id="custom-size-panel" class="hidden mt-3 p-3.5 rounded-2xl border grid-cols-3 gap-2.5 bg-indigo-50/60 border-indigo-100 dark:bg-indigo-950/40 dark:border-indigo-900/60">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1 text-slate-600 dark:text-slate-300">Width</label>
+                <input id="custom-width" type="number" min="10" max="200" step="0.5" value="35" class="w-full rounded-xl border px-2.5 py-1.5 text-sm font-semibold border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1 text-slate-600 dark:text-slate-300">Height</label>
+                <input id="custom-height" type="number" min="10" max="250" step="0.5" value="45" class="w-full rounded-xl border px-2.5 py-1.5 text-sm font-semibold border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1 text-slate-600 dark:text-slate-300">Unit</label>
+                <select id="custom-unit" class="w-full rounded-xl border px-2 py-1.5 text-sm font-semibold border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                  <option value="mm">mm</option>
+                  <option value="in">inches</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editor Mode Tabs -->
+          <div class="grid grid-cols-4 gap-1 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800">
+            <button type="button" data-tab="adjust" class="tab-btn py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-400">
+              <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Crop
+            </button>
+            <button type="button" data-tab="background" class="tab-btn py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> BG
+            </button>
+            <button type="button" data-tab="extras" class="tab-btn py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200">
+              <i data-lucide="type" class="w-3.5 h-3.5"></i> Tools
+            </button>
+            <button type="button" data-tab="sheet" class="tab-btn py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200">
+              <i data-lucide="grid" class="w-3.5 h-3.5"></i> Sheet
+            </button>
+          </div>
+
+          <!-- TAB 1: CROP, ZOOM, ROTATE, FLIP & TONE -->
+          <div id="panel-adjust" class="tab-panel space-y-5">
+            <!-- Quick Action Pills -->
+            <div class="grid grid-cols-3 gap-2">
+              <button id="btn-flip-h" type="button" class="py-2 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200">
+                <i data-lucide="flip-horizontal" class="w-3.5 h-3.5"></i> Flip
+              </button>
+              <button id="btn-center-photo" type="button" class="py-2 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200">
+                <i data-lucide="crosshair" class="w-3.5 h-3.5 text-indigo-500"></i> Center
+              </button>
+              <button id="btn-auto-enhance" type="button" class="py-2 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:border-indigo-800 dark:text-indigo-300">
+                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Enhance
+              </button>
+            </div>
+
+            <!-- Zoom Control -->
+            <div>
+              <div class="flex items-center justify-between text-xs font-bold mb-1.5 text-slate-700 dark:text-slate-300">
+                <span class="flex items-center gap-1.5"><i data-lucide="zoom-in" class="w-4 h-4 text-indigo-500"></i> Zoom</span>
+                <span id="label-zoom" class="text-indigo-500">100%</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <button id="btn-zoom-out" type="button" class="p-2 rounded-xl border cursor-pointer border-slate-200 hover:bg-slate-50 text-slate-700 dark:border-slate-700 dark:hover:bg-slate-800 dark:text-slate-300">
+                  <i data-lucide="zoom-out" class="w-4 h-4"></i>
+                </button>
+                <input id="slider-zoom" type="range" min="0.4" max="3" step="0.02" value="1" class="w-full accent-indigo-600 cursor-pointer" />
+                <button id="btn-zoom-in" type="button" class="p-2 rounded-xl border cursor-pointer border-slate-200 hover:bg-slate-50 text-slate-700 dark:border-slate-700 dark:hover:bg-slate-800 dark:text-slate-300">
+                  <i data-lucide="zoom-in" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Move & Rotate Grid -->
+            <div class="grid grid-cols-2 gap-4">
+              <!-- Move Position Pad -->
+              <div class="p-3.5 rounded-2xl border bg-slate-50 border-slate-200/70 dark:bg-slate-800/60 dark:border-slate-700/70">
+                <span class="text-xs font-bold mb-2 flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+                  <i data-lucide="move" class="w-3.5 h-3.5 text-indigo-500"></i> Move Photo
+                </span>
+                <div class="grid grid-cols-3 gap-1.5 max-w-[132px] mx-auto">
+                  <div></div>
+                  <button id="btn-move-up" type="button" class="p-2 rounded-xl border flex items-center justify-center cursor-pointer bg-white border-slate-200 hover:border-indigo-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200">
+                    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                  </button>
+                  <div></div>
+                  <button id="btn-move-left" type="button" class="p-2 rounded-xl border flex items-center justify-center cursor-pointer bg-white border-slate-200 hover:border-indigo-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                  </button>
+                  <button id="btn-move-center" type="button" class="p-2 rounded-xl text-[10px] font-bold flex items-center justify-center cursor-pointer bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                    CTR
+                  </button>
+                  <button id="btn-move-right" type="button" class="p-2 rounded-xl border flex items-center justify-center cursor-pointer bg-white border-slate-200 hover:border-indigo-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200">
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                  <div></div>
+                  <button id="btn-move-down" type="button" class="p-2 rounded-xl border flex items-center justify-center cursor-pointer bg-white border-slate-200 hover:border-indigo-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200">
+                    <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                  </button>
+                  <div></div>
+                </div>
+              </div>
+
+              <!-- Rotate Control -->
+              <div class="p-3.5 rounded-2xl border flex flex-col justify-between bg-slate-50 border-slate-200/70 dark:bg-slate-800/60 dark:border-slate-700/70">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+                    <i data-lucide="rotate-cw" class="w-3.5 h-3.5 text-indigo-500"></i> Rotate
+                  </span>
+                  <span id="label-rotation" class="text-xs font-bold text-indigo-500">0°</span>
+                </div>
+                <input id="slider-rotation" type="range" min="-45" max="45" step="1" value="0" class="w-full accent-indigo-600 my-2 cursor-pointer" />
+                <div class="flex items-center gap-2">
+                  <button id="btn-rot-ccw" type="button" class="flex-1 py-1.5 px-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer bg-white border-slate-200 hover:border-indigo-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> -90°
+                  </button>
+                  <button id="btn-rot-cw" type="button" class="flex-1 py-1.5 px-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer bg-white border-slate-200 hover:border-indigo-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200">
+                    <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> +90°
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lighting & Tone Sliders -->
+            <div class="space-y-3 pt-1">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1 text-slate-700 dark:text-slate-300">
+                  <span class="flex items-center gap-1.5"><i data-lucide="sun" class="w-3.5 h-3.5 text-amber-500"></i> Brightness</span>
+                  <span id="label-brightness">100%</span>
+                </div>
+                <input id="slider-brightness" type="range" min="60" max="150" value="100" class="w-full accent-indigo-600 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1 text-slate-700 dark:text-slate-300">
+                  <span class="flex items-center gap-1.5"><i data-lucide="contrast" class="w-3.5 h-3.5 text-indigo-500"></i> Contrast</span>
+                  <span id="label-contrast">100%</span>
+                </div>
+                <input id="slider-contrast" type="range" min="60" max="150" value="100" class="w-full accent-indigo-600 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1 text-slate-700 dark:text-slate-300">
+                  <span class="flex items-center gap-1.5"><i data-lucide="droplets" class="w-3.5 h-3.5 text-purple-500"></i> Saturation</span>
+                  <span id="label-saturation">100%</span>
+                </div>
+                <input id="slider-saturation" type="range" min="0" max="160" value="100" class="w-full accent-indigo-600 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1 text-slate-700 dark:text-slate-300">
+                  <span class="flex items-center gap-1.5"><i data-lucide="wand-2" class="w-3.5 h-3.5 text-emerald-500"></i> Studio Sharpness</span>
+                  <span id="label-sharpness">0%</span>
+                </div>
+                <input id="slider-sharpness" type="range" min="0" max="100" value="0" class="w-full accent-indigo-600 cursor-pointer" />
+              </div>
+            </div>
+
+            <!-- Biometric Guides Toggle -->
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+              <span class="text-xs font-semibold flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+                <i data-lucide="eye" class="w-4 h-4 text-indigo-500"></i> Show Head & Eye Alignment Guides
+              </span>
+              <button id="toggle-guides" type="button" class="w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer bg-indigo-600">
+                <div id="toggle-guides-knob" class="w-5 h-5 rounded-full bg-white shadow transition-transform translate-x-5"></div>
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 2: BACKGROUND REMOVAL & REPLACEMENT -->
+          <div id="panel-background" class="tab-panel hidden space-y-5">
+            <div class="p-4 rounded-2xl border bg-gradient-to-br from-indigo-50 via-purple-50 to-blue-50 border-indigo-100 dark:from-indigo-950/60 dark:via-purple-950/50 dark:to-blue-950/60 dark:border-indigo-900/60">
+              <h4 class="text-sm font-bold flex items-center gap-1.5 text-slate-900 dark:text-white">
+                <i data-lucide="sparkles" class="w-4 h-4 text-purple-500"></i>
+                Auto Background Remover
+              </h4>
+              <p class="text-xs mt-1 text-slate-600 dark:text-slate-300">
+                Runs 100% locally in your browser. Remove studio or wall backgrounds and replace with compliant solid colors.
+              </p>
+
+              <div class="mt-3.5 flex items-center gap-2">
+                <button id="btn-remove-bg" type="button" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:opacity-50 shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  <span id="btn-remove-bg-text">Remove Background Automatically</span>
+                </button>
+                <button id="btn-restore-bg" type="button" class="hidden py-2.5 px-3 rounded-xl text-xs font-semibold border cursor-pointer bg-white border-slate-200 text-slate-700 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200">
+                  Restore
+                </button>
+              </div>
+
+              <div id="bg-tuning-controls" class="hidden mt-4 pt-3 border-t space-y-3 border-indigo-100/80 dark:border-indigo-900/60">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1 text-slate-700 dark:text-slate-300">
+                    <span>Edge Sensitivity</span>
+                    <span id="label-bg-tolerance">38</span>
+                  </div>
+                  <input id="slider-bg-tolerance" type="range" min="12" max="85" value="38" class="w-full accent-purple-600 cursor-pointer" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1 text-slate-700 dark:text-slate-300">
+                    <span>Edge Feathering</span>
+                    <span id="label-bg-feather">12px</span>
+                  </div>
+                  <input id="slider-bg-feather" type="range" min="2" max="30" value="12" class="w-full accent-purple-600 cursor-pointer" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Background Color Swatches -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider mb-2.5 text-slate-500 dark:text-slate-400">
+                Choose Background Color
+              </label>
+              <div id="bg-swatches-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <button type="button" data-bg-id="original" class="bg-swatch-btn p-2.5 rounded-2xl border text-left flex items-center gap-2.5 transition-all cursor-pointer border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/70">
+                  <span class="w-7 h-7 rounded-full border border-slate-300 shrink-0 shadow-inner bg-gradient-to-tr from-slate-200 via-white to-slate-300 border-dashed"></span>
+                  <span class="text-xs font-bold leading-tight text-slate-800 dark:text-slate-200">Original</span>
+                </button>
+                <button type="button" data-bg-id="white" class="bg-swatch-btn p-2.5 rounded-2xl border text-left flex items-center gap-2.5 transition-all cursor-pointer border-indigo-600 bg-indigo-50/60 ring-2 ring-indigo-500/20 dark:border-indigo-500 dark:bg-indigo-950/60">
+                  <span class="w-7 h-7 rounded-full border border-slate-300 shrink-0 shadow-inner bg-white"></span>
+                  <span class="text-xs font-bold leading-tight text-slate-800 dark:text-slate-200">Pure White</span>
+                </button>
+                <button type="button" data-bg-id="light-blue" class="bg-swatch-btn p-2.5 rounded-2xl border text-left flex items-center gap-2.5 transition-all cursor-pointer border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/70">
+                  <span class="w-7 h-7 rounded-full border border-slate-300 shrink-0 shadow-inner bg-[#D6EBFF]"></span>
+                  <span class="text-xs font-bold leading-tight text-slate-800 dark:text-slate-200">Passport Blue</span>
+                </button>
+                <button type="button" data-bg-id="sky-blue" class="bg-swatch-btn p-2.5 rounded-2xl border text-left flex items-center gap-2.5 transition-all cursor-pointer border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/70">
+                  <span class="w-7 h-7 rounded-full border border-slate-300 shrink-0 shadow-inner bg-[#4A90E2]"></span>
+                  <span class="text-xs font-bold leading-tight text-slate-800 dark:text-slate-200">Royal Blue</span>
+                </button>
+                <button type="button" data-bg-id="light-grey" class="bg-swatch-btn p-2.5 rounded-2xl border text-left flex items-center gap-2.5 transition-all cursor-pointer border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/70">
+                  <span class="w-7 h-7 rounded-full border border-slate-300 shrink-0 shadow-inner bg-[#E8ECEF]"></span>
+                  <span class="text-xs font-bold leading-tight text-slate-800 dark:text-slate-200">Studio Grey</span>
+                </button>
+                <button type="button" data-bg-id="custom" class="bg-swatch-btn p-2.5 rounded-2xl border text-left flex items-center gap-2.5 transition-all cursor-pointer border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/70">
+                  <span id="custom-swatch-circle" class="w-7 h-7 rounded-full border border-slate-300 shrink-0 shadow-inner bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></span>
+                  <span class="text-xs font-bold leading-tight text-slate-800 dark:text-slate-200">Custom Color</span>
+                </button>
+              </div>
+
+              <!-- Custom Color Picker -->
+              <div id="custom-bg-picker-row" class="hidden mt-3 p-3 rounded-2xl border items-center justify-between bg-slate-50 border-slate-200 dark:bg-slate-800/70 dark:border-slate-700">
+                <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Pick Custom Backdrop Hex:</span>
+                <div class="flex items-center gap-2">
+                  <input id="input-custom-bg-color" type="color" value="#E0F2FE" class="w-9 h-9 rounded-lg border-0 cursor-pointer" />
+                  <span id="label-custom-bg-hex" class="text-xs font-mono font-bold uppercase text-slate-600 dark:text-slate-300">#E0F2FE</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: STUDIO TOOLS (NAME/DATE STAMP & BORDER FRAME) -->
+          <div id="panel-extras" class="tab-panel hidden space-y-5">
+            <!-- Name & Date of Photo Stamp -->
+            <div class="p-4 rounded-2xl border space-y-3 bg-slate-50 border-slate-200/80 dark:bg-slate-800/60 dark:border-slate-700">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 class="text-sm font-bold flex items-center gap-1.5 text-slate-900 dark:text-white">
+                    <i data-lucide="type" class="w-4 h-4 text-indigo-500"></i> Name & Date Stamp
+                  </h4>
+                  <p class="text-[11px] mt-0.5 text-slate-500 dark:text-slate-400">
+                    Required for SSC, UPSC & Indian exam forms
+                  </p>
+                </div>
+                <button id="toggle-stamp" type="button" class="w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer bg-slate-300 dark:bg-slate-700">
+                  <div id="toggle-stamp-knob" class="w-5 h-5 rounded-full bg-white shadow transition-transform translate-x-0"></div>
+                </button>
+              </div>
+
+              <div id="stamp-inputs-box" class="hidden space-y-2.5 pt-2 border-t border-slate-200/50 dark:border-slate-700">
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1 text-slate-600 dark:text-slate-300">Candidate Full Name</label>
+                  <input id="input-stamp-name" type="text" placeholder="e.g. RAHUL SHARMA" class="w-full rounded-xl border px-3 py-2 text-xs font-semibold border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1 text-slate-600 dark:text-slate-300">Date of Photo (DOP)</label>
+                  <input id="input-stamp-date" type="text" placeholder="DD-MM-YYYY" class="w-full rounded-xl border px-3 py-2 text-xs font-semibold border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Photo Outline Border Frame -->
+            <div class="p-4 rounded-2xl border space-y-3 bg-slate-50 border-slate-200/80 dark:bg-slate-800/60 dark:border-slate-700">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold flex items-center gap-1.5 text-slate-900 dark:text-white">
+                  <i data-lucide="square" class="w-4 h-4 text-purple-500"></i> Photo Border Frame
+                </span>
+                <span id="label-border-width" class="text-xs font-bold text-indigo-500">None</span>
+              </div>
+
+              <input id="slider-border-width" type="range" min="0" max="16" step="1" value="0" class="w-full accent-indigo-600 cursor-pointer" />
+
+              <div id="border-color-controls" class="hidden items-center justify-between pt-1">
+                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Border Color:</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" data-border-clr="#0f172a" class="border-clr-btn w-6 h-6 rounded-full border border-slate-300 cursor-pointer bg-[#0f172a]"></button>
+                  <button type="button" data-border-clr="#475569" class="border-clr-btn w-6 h-6 rounded-full border border-slate-300 cursor-pointer bg-[#475569]"></button>
+                  <button type="button" data-border-clr="#2563eb" class="border-clr-btn w-6 h-6 rounded-full border border-slate-300 cursor-pointer bg-[#2563eb]"></button>
+                  <button type="button" data-border-clr="#ffffff" class="border-clr-btn w-6 h-6 rounded-full border border-slate-300 cursor-pointer bg-white"></button>
+                  <input id="input-border-color" type="color" value="#1e293b" class="w-6 h-6 rounded cursor-pointer border-0" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: A4 PHOTO SHEET GENERATOR -->
+          <div id="panel-sheet" class="tab-panel hidden space-y-5">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider mb-2 text-slate-500 dark:text-slate-400">
+                Photos Per A4 Sheet (210 × 297 mm)
+              </label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-sheet-count="4" class="sheet-count-btn py-2.5 px-3 rounded-xl border text-sm font-bold transition-all cursor-pointer border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">4 Photos</button>
+                <button type="button" data-sheet-count="6" class="sheet-count-btn py-2.5 px-3 rounded-xl border text-sm font-bold transition-all cursor-pointer border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">6 Photos</button>
+                <button type="button" data-sheet-count="8" class="sheet-count-btn py-2.5 px-3 rounded-xl border text-sm font-bold transition-all cursor-pointer border-indigo-600 bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-md shadow-indigo-500/20">8 Photos</button>
+                <button type="button" data-sheet-count="12" class="sheet-count-btn py-2.5 px-3 rounded-xl border text-sm font-bold transition-all cursor-pointer border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">12 Photos</button>
+                <button type="button" data-sheet-count="16" class="sheet-count-btn py-2.5 px-3 rounded-xl border text-sm font-bold transition-all cursor-pointer border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">16 Photos</button>
+                <button type="button" data-sheet-count="24" class="sheet-count-btn py-2.5 px-3 rounded-xl border text-sm font-bold transition-all cursor-pointer border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">24 Photos</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1 text-slate-700 dark:text-slate-300">
+                <span>Photo Spacing Gap</span>
+                <span id="label-sheet-spacing">4 mm</span>
+              </div>
+              <input id="slider-sheet-spacing" type="range" min="1" max="10" step="1" value="4" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+
+            <div class="flex items-center justify-between p-3.5 rounded-2xl border bg-slate-50 border-slate-200/80 dark:bg-slate-800/60 dark:border-slate-700">
+              <span class="text-xs font-bold flex items-center gap-2 text-slate-700 dark:text-slate-200">
+                <i data-lucide="scissors" class="w-4 h-4 text-indigo-500"></i>
+                Include Scissors Cutting Guides
+              </span>
+              <button id="toggle-cut-guides" type="button" class="w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer bg-indigo-600">
+                <div id="toggle-cut-guides-knob" class="w-5 h-5 rounded-full bg-white shadow transition-transform translate-x-5"></div>
+              </button>
+            </div>
+
+            <div class="p-3.5 rounded-2xl border text-xs space-y-1 bg-blue-50/70 border-blue-100 text-blue-900 dark:bg-blue-950/40 dark:border-blue-900/60 dark:text-blue-200">
+              <p class="font-bold">Print Tip for Exact Size:</p>
+              <p class="text-blue-800/90 dark:text-blue-300/90">
+                When printing the A4 PDF, select <strong>"Actual Size"</strong> or <strong>"100% Scale"</strong> in your printer dialog instead of "Fit to Page".
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PREVIEW & DOWNLOAD PANEL -->
+        <div id="studio-preview-col" class="lg:col-span-7 p-4 sm:p-8 flex flex-col justify-between transition-colors bg-slate-50/60 dark:bg-slate-950/60">
+          <!-- Upload Dropzone (Initial State) -->
+          <div id="upload-dropzone" onclick="document.getElementById('file-input').click()" class="flex-1 min-h-[380px] rounded-3xl border-2 border-dashed transition-all flex flex-col items-center justify-center p-8 text-center cursor-pointer group border-indigo-300/80 bg-white hover:bg-indigo-50/30 dark:border-indigo-500/40 dark:bg-slate-900/80 dark:hover:bg-slate-900">
+            <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform bg-gradient-to-br from-blue-100 to-purple-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
+              <i data-lucide="upload" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              Drag & Drop Your Portrait Photo Here
+            </h3>
+            <p class="text-sm mt-1.5 max-w-md text-slate-500 dark:text-slate-400">
+              or click to browse from your computer or mobile gallery. Supports <strong>JPG, JPEG, PNG, and WEBP</strong>.
+            </p>
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <span class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-purple-600 shadow-md shadow-indigo-500/20">
+                Select Image File
+              </span>
+              <button id="btn-dropzone-sample" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors text-indigo-700 bg-indigo-50 hover:bg-indigo-100 dark:text-indigo-300 dark:bg-indigo-950/80 dark:hover:bg-indigo-900/80">
+                Use Sample Portrait
+              </button>
+            </div>
+          </div>
+
+          <!-- Dual Live Preview Stage -->
+          <div id="live-preview-stage" class="hidden space-y-6">
+            <div id="preview-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <!-- Single Passport Photo Preview -->
+              <div class="flex flex-col items-center">
+                <div class="flex items-center justify-between w-full max-w-[270px] mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Single Photo Preview</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md text-indigo-600 bg-indigo-50 dark:text-indigo-300 dark:bg-indigo-950">Drag to Pan</span>
+                </div>
+                <div class="p-3 rounded-2xl shadow-lg border bg-white border-slate-200/80 dark:bg-slate-900 dark:border-slate-800">
+                  <canvas id="preview-canvas" class="max-h-[290px] w-auto rounded-lg cursor-grab active:cursor-grabbing touch-none"></canvas>
+                </div>
+                <span id="single-preview-meta" class="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  35 × 45 mm • 413 × 531 px
+                </span>
+              </div>
+
+              <!-- A4 Sheet Preview -->
+              <div class="flex flex-col items-center">
+                <div class="flex items-center justify-between w-full max-w-[230px] mb-2">
+                  <span id="sheet-preview-title" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">A4 Sheet (8 Photos)</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md text-purple-600 bg-purple-50 dark:text-purple-300 dark:bg-purple-950">300 DPI</span>
+                </div>
+                <div class="p-2.5 rounded-2xl shadow-lg border bg-white border-slate-200/80 dark:bg-slate-900 dark:border-slate-800">
+                  <canvas id="sheet-canvas" class="max-h-[290px] w-auto rounded border border-slate-100"></canvas>
+                </div>
+                <span class="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  A4 Paper (210 × 297 mm) • Print Ready
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DOWNLOAD ACTION BAR -->
+          <div class="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                <i data-lucide="download" class="w-4 h-4 text-indigo-500"></i>
+                High-Resolution 300 DPI Downloads
+              </span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">
+                Processed locally • No watermarks
+              </span>
+            </div>
+
+            <div id="download-buttons-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <button id="btn-dl-jpg" type="button" disabled class="dl-btn py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold border disabled:opacity-45 shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer text-slate-800 bg-white border-slate-200 hover:border-indigo-400 hover:text-indigo-700 dark:text-slate-200 dark:bg-slate-900 dark:border-slate-800 dark:hover:border-indigo-500 dark:hover:text-indigo-400">
+                <i data-lucide="image" class="w-4 h-4 text-blue-500"></i>
+                Single JPG
+              </button>
+
+              <button id="btn-dl-png" type="button" disabled class="dl-btn py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold border disabled:opacity-45 shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer text-slate-800 bg-white border-slate-200 hover:border-indigo-400 hover:text-indigo-700 dark:text-slate-200 dark:bg-slate-900 dark:border-slate-800 dark:hover:border-indigo-500 dark:hover:text-indigo-400">
+                <i data-lucide="layers" class="w-4 h-4 text-purple-500"></i>
+                Single PNG
+              </button>
+
+              <button id="btn-dl-sheet-jpg" type="button" disabled class="dl-btn py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold border disabled:opacity-45 shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer text-slate-800 bg-white border-slate-200 hover:border-indigo-400 hover:text-indigo-700 dark:text-slate-200 dark:bg-slate-900 dark:border-slate-800 dark:hover:border-indigo-500 dark:hover:text-indigo-400">
+                <i data-lucide="grid" class="w-4 h-4 text-indigo-500"></i>
+                A4 Sheet JPG
+              </button>
+
+              <button id="btn-dl-sheet-pdf" type="button" disabled class="dl-btn py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:opacity-45 shadow-md shadow-indigo-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+                <span id="btn-dl-pdf-text">A4 Sheet PDF</span>
+              </button>
+            </div>
+
+            <!-- Official Compliance Notice -->
+            <div class="mt-4 p-3 rounded-xl border flex items-start gap-2.5 text-xs bg-amber-50/80 border-amber-200/70 text-amber-900 dark:bg-amber-950/30 dark:border-amber-900/50 dark:text-amber-200/90">
+              <i data-lucide="info" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
+              <p>
+                <strong>Compliance Notice:</strong> While our tool formats dimensions and backgrounds to standard 300 DPI specifications, final photo acceptance depends on your destination country’s official passport or visa authority guidelines (such as neutral facial expression, even lighting, no glasses/headwear, and recent capture date).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES SECTION -->
+  <section id="features" class="py-16 sm:py-24 border-t mt-12 transition-colors bg-slate-50/70 border-slate-100 dark:bg-slate-900/40 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="text-xs font-bold uppercase tracking-widest text-indigo-500">Everything You Need</span>
+        <h2 class="mt-2 text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">
+          Professional Studio Tools in Your Browser
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400">
+          Skip expensive photo studios. Prepare compliant passport, visa, and ID photos in seconds with zero server uploads.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="p-7 rounded-3xl border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all bg-white border-slate-200/70 hover:shadow-indigo-100/50 dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-indigo-950/40">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-purple-600 text-white flex items-center justify-center mb-5 shadow-md shadow-indigo-500/20">
+            <i data-lucide="shield" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Free & Private Online Maker</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            All cropping, color grading, and background removal happens directly in your browser. Your personal photos never leave your device.
+          </p>
+        </div>
+
+        <div class="p-7 rounded-3xl border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all bg-white border-slate-200/70 hover:shadow-indigo-100/50 dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-indigo-950/40">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-purple-600 text-white flex items-center justify-center mb-5 shadow-md shadow-indigo-500/20">
+            <i data-lucide="award" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Multiple Passport Sizes</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            Pre-configured presets for India (35×45 mm), US (2×2 in), UK/EU, Schengen Visa, Canada, plus custom millimeter or inch dimensions.
+          </p>
+        </div>
+
+        <div class="p-7 rounded-3xl border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all bg-white border-slate-200/70 hover:shadow-indigo-100/50 dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-indigo-950/40">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-purple-600 text-white flex items-center justify-center mb-5 shadow-md shadow-indigo-500/20">
+            <i data-lucide="sparkles" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Smart Background Changer</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            Automatically isolate your portrait and replace messy backgrounds with studio Pure White, Passport Blue, Light Grey, or custom colors.
+          </p>
+        </div>
+
+        <div class="p-7 rounded-3xl border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all bg-white border-slate-200/70 hover:shadow-indigo-100/50 dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-indigo-950/40">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-purple-600 text-white flex items-center justify-center mb-5 shadow-md shadow-indigo-500/20">
+            <i data-lucide="download" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">High Quality 300 DPI Downloads</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            Export sharp, print-shop-ready images in lossless PNG, high-quality JPG, or multi-photo PDF without any watermarks.
+          </p>
+        </div>
+
+        <div class="p-7 rounded-3xl border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all bg-white border-slate-200/70 hover:shadow-indigo-100/50 dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-indigo-950/40">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-purple-600 text-white flex items-center justify-center mb-5 shadow-md shadow-indigo-500/20">
+            <i data-lucide="grid" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">A4 Print Sheet Generator</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            Automatically arrange 4, 6, 8, 12, 16, or 24 copies onto a standard A4 page with precision scissors cutting guides.
+          </p>
+        </div>
+
+        <div class="p-7 rounded-3xl border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all bg-white border-slate-200/70 hover:shadow-indigo-100/50 dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-indigo-950/40">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-purple-600 text-white flex items-center justify-center mb-5 shadow-md shadow-indigo-500/20">
+            <i data-lucide="sliders" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Fine-Tune Framing & Lighting</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            Zoom, pan, rotate, flip, add Name/Date stamps, and adjust brightness, contrast, and sharpness with live alignment guides.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT US SECTION -->
+  <section id="about" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-700 p-8 sm:p-12 text-white shadow-2xl shadow-indigo-500/20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-4">
+          <h2 class="text-2xl sm:text-3xl font-extrabold">About Smart Passport Photo Maker</h2>
+          <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+            Smart Passport Photo Maker was engineered to make official document photography fast, accessible, and privacy-first. Using modern HTML5 Canvas processing and accurate 300 DPI physical-to-pixel calculations, anyone can produce print-ready passport and visa photos at home or at a local print shop in under a minute.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-6 text-xs sm:text-sm font-semibold text-white/95">
+            <span>• Zero Cloud Storage</span>
+            <span>• Instant 300 DPI PDF</span>
+            <span>• Mobile & Desktop Ready</span>
+          </div>
+        </div>
+        <div class="lg:col-span-4 flex lg:justify-end">
+          <button type="button" onclick="scrollToEditor()" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white text-indigo-700 font-bold text-sm sm:text-base hover:bg-indigo-50 shadow-lg transition-all cursor-pointer">
+            Start Creating Free →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t pt-12 pb-10 transition-colors border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-slate-100 dark:border-slate-800/80">
+        <div class="md:col-span-2 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center text-white">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+            </div>
+            <span class="font-bold text-lg text-slate-900 dark:text-white">Smart Passport Photo Maker</span>
+          </div>
+          <p class="text-sm max-w-md text-slate-500 dark:text-slate-400">
+            Create compliant passport, visa, and ID photos online with automatic background replacement and 300 DPI A4 print sheet generation.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider mb-3 text-slate-900 dark:text-slate-200">Quick Links</h4>
+          <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+            <li><a href="#home" class="hover:text-indigo-500">Home</a></li>
+            <li><a href="#photo-maker" class="hover:text-indigo-500">Photo Maker</a></li>
+            <li><a href="#features" class="hover:text-indigo-500">Features</a></li>
+            <li><a href="#about" class="hover:text-indigo-500">About Us</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider mb-3 text-slate-900 dark:text-slate-200">Legal & Support</h4>
+          <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+            <li>
+              <button type="button" onclick="showToast('Privacy Policy: All photos are processed 100% locally in your browser and never uploaded to any server.', 'success')" class="hover:text-indigo-500 cursor-pointer">
+                Privacy Policy
+              </button>
+            </li>
+            <li>
+              <button type="button" onclick="showToast('Contact Us: support@smartpassportphotomaker.com', 'success')" class="hover:text-indigo-500 cursor-pointer">
+                Contact Us
+              </button>
+            </li>
+            <li><a href="#photo-maker" class="hover:text-indigo-500">Compliance Guide</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>© <span id="copyright-year"></span> Smart Passport Photo Maker. All rights reserved.</p>
+        <p>100% Client-Side Image Processing • 300 DPI Print Standard</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    // --- CONSTANTS & STATE ---
+    const DPI = 300;
+    const MM_TO_INCH = 1 / 25.4;
+    const A4_WIDTH_MM = 210;
+    const A4_HEIGHT_MM = 297;
+    const mmToPx = (mm) => Math.round(mm * MM_TO_INCH * DPI);
+
+    const PHOTO_PRESETS = {
+      'in-passport': { name: 'India Passport', widthMm: 35, heightMm: 45 },
+      'us-passport': { name: 'US Passport / Visa', widthMm: 50.8, heightMm: 50.8 },
+      'uk-passport': { name: 'UK & EU Passport', widthMm: 35, heightMm: 45 },
+      'visa-photo': { name: 'Schengen / Standard Visa', widthMm: 35, heightMm: 45 },
+      'canada-visa': { name: 'Canada Passport / Visa', widthMm: 50, heightMm: 70 },
+      'custom': { name: 'Custom Size', widthMm: 35, heightMm: 45 }
+    };
+
+    const BG_COLORS = {
+      'original': null,
+      'white': '#FFFFFF',
+      'light-blue': '#D6EBFF',
+      'sky-blue': '#4A90E2',
+      'light-grey': '#E8ECEF'
+    };
+
+    const state = {
+      darkMode: false,
+      viewMode: window.innerWidth < 768 ? 'phone' : 'computer',
+      imageElement: null,
+      processedBgCanvas: null,
+      bgRemoved: false,
+      bgTolerance: 38,
+      edgeSmoothness: 12,
+      presetId: 'in-passport',
+      customWidth: 35,
+      customHeight: 45,
+      customUnit: 'mm',
+      zoom: 1,
+      offsetX: 0,
+      offsetY: 0,
+      rotation: 0,
+      brightness: 100,
+      contrast: 100,
+      saturation: 100,
+      flipH: false,
+      sharpness: 0,
+      showGuides: true,
+      selectedBgId: 'white',
+      customBgColor: '#E0F2FE',
+      borderWidth: 0,
+      borderColor: '#1e293b',
+      showStamp: false,
+      stampName: '',
+      stampDate: new Date().toISOString().split('T')[0],
+      sheetCount: 8,
+      sheetSpacing: 4,
+      showCutGuides: true,
+      isDragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      initialOffsetX: 0,
+      initialOffsetY: 0
+    };
+
+    // Initialize Icons & Year
+    document.getElementById('copyright-year').textContent = new Date().getFullYear();
+    document.getElementById('input-stamp-date').value = state.stampDate;
+    lucide.createIcons();
+
+    // --- TOAST HELPER ---
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const msgEl = document.getElementById('toast-message');
+      const iconEl = document.getElementById('toast-icon');
+      msgEl.textContent = message;
+      iconEl.setAttribute('data-lucide', type === 'error' ? 'alert-circle' : 'check-circle-2');
+      iconEl.className = `w-5 h-5 shrink-0 ${type === 'error' ? 'text-rose-500' : 'text-emerald-500'}`;
+      lucide.createIcons();
+      container.classList.remove('hidden');
+      container.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        container.classList.add('hidden');
+        container.classList.remove('flex');
+      }, 3500);
+    }
+
+    function scrollToEditor() {
+      document.getElementById('photo-maker').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // --- DIMENSIONS & COLOR HELPERS ---
+    function getActiveDimensions() {
+      if (state.presetId === 'custom') {
+        const wMm = state.customUnit === 'in' ? Number(state.customWidth) * 25.4 : Number(state.customWidth);
+        const hMm = state.customUnit === 'in' ? Number(state.customHeight) * 25.4 : Number(state.customHeight);
+        const safeW = Math.max(10, Math.min(200, wMm || 35));
+        const safeH = Math.max(10, Math.min(250, hMm || 45));
+        return {
+          widthMm: Number(safeW.toFixed(1)),
+          heightMm: Number(safeH.toFixed(1)),
+          widthPx: mmToPx(safeW),
+          heightPx: mmToPx(safeH),
+          name: 'Custom Size'
+        };
+      }
+      const p = PHOTO_PRESETS[state.presetId] || PHOTO_PRESETS['in-passport'];
+      return {
+        widthMm: p.widthMm,
+        heightMm: p.heightMm,
+        widthPx: mmToPx(p.widthMm),
+        heightPx: mmToPx(p.heightMm),
+        name: p.name
+      };
+    }
+
+    function getActiveBgColor() {
+      if (state.selectedBgId === 'original') return null;
+      if (state.selectedBgId === 'custom') return state.customBgColor;
+      return BG_COLORS[state.selectedBgId] || '#FFFFFF';
+    }
+
+    // --- RENDER PASSPORT PHOTO ---
+    function renderPassportToCanvas(targetCanvas, targetWidth, targetHeight, includeGuides = false) {
+      if (!targetCanvas) return;
+      const ctx = targetCanvas.getContext('2d');
+      targetCanvas.width = targetWidth;
+      targetCanvas.height = targetHeight;
+      ctx.clearRect(0, 0, targetWidth, targetHeight);
+
+      const bgColor = getActiveBgColor();
+      if (bgColor) {
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, targetWidth, targetHeight);
+      } else {
+        ctx.fillStyle = includeGuides ? '#f8fafc' : '#ffffff';
+        ctx.fillRect(0, 0, targetWidth, targetHeight);
+      }
+
+      const source = state.bgRemoved && state.processedBgCanvas ? state.processedBgCanvas : state.imageElement;
+      if (source) {
+        ctx.save();
+        ctx.filter = `brightness(${state.brightness}%) contrast(${state.contrast}%) saturate(${state.saturation}%)`;
+        const srcW = source.width;
+        const srcH = source.height;
+        const coverScale = Math.max(targetWidth / srcW, targetHeight / srcH);
+        const finalScale = coverScale * state.zoom;
+        const shiftX = (state.offsetX / 100) * targetWidth;
+        const shiftY = (state.offsetY / 100) * targetHeight;
+
+        ctx.translate(targetWidth / 2 + shiftX, targetHeight / 2 + shiftY);
+        ctx.rotate((state.rotation * Math.PI) / 180);
+        ctx.scale(finalScale * (state.flipH ? -1 : 1), finalScale);
+        ctx.drawImage(source, -srcW / 2, -srcH / 2, srcW, srcH);
+        ctx.restore();
+
+        if (state.sharpness > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'overlay';
+          ctx.globalAlpha = (state.sharpness / 100) * 0.28;
+          ctx.drawImage(targetCanvas, 0, 0);
+          ctx.restore();
+        }
+      }
+
+      // Name & Date of Photo Stamp
+      if (state.showStamp && (state.stampName.trim() || state.stampDate.trim())) {
+        ctx.save();
+        const stripH = Math.round(targetHeight * 0.14);
+        const stripY = targetHeight - stripH;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, stripY, targetWidth, stripH);
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = Math.max(1, targetWidth * 0.003);
+        ctx.beginPath();
+        ctx.moveTo(0, stripY);
+        ctx.lineTo(targetWidth, stripY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const hasBoth = state.stampName.trim() && state.stampDate.trim();
+        const fontSize = Math.max(9, Math.round(stripH * (hasBoth ? 0.34 : 0.44)));
+        ctx.font = `bold ${fontSize}px sans-serif`;
+
+        if (hasBoth) {
+          ctx.fillText(state.stampName.trim().toUpperCase(), targetWidth / 2, stripY + stripH * 0.32, targetWidth * 0.92);
+          ctx.font = `600 ${Math.round(fontSize * 0.88)}px sans-serif`;
+          ctx.fillText(`DOP: ${state.stampDate.trim()}`, targetWidth / 2, stripY + stripH * 0.72, targetWidth * 0.92);
+        } else {
+          const singleText = state.stampName.trim() ? state.stampName.trim().toUpperCase() : `DOP: ${state.stampDate.trim()}`;
+          ctx.fillText(singleText, targetWidth / 2, stripY + stripH * 0.5, targetWidth * 0.92);
+        }
+        ctx.restore();
+      }
+
+      // Photo Outline Border
+      if (state.borderWidth > 0) {
+        ctx.save();
+        const scaledBorder = Math.max(1, Math.round((state.borderWidth / 400) * targetWidth));
+        ctx.strokeStyle = state.borderColor;
+        ctx.lineWidth = scaledBorder * 2;
+        ctx.strokeRect(0, 0, targetWidth, targetHeight);
+        ctx.restore();
+      }
+
+      // Biometric Guides (Preview Only)
+      if (includeGuides && state.showGuides && source) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(79, 70, 229, 0.55)';
+        ctx.lineWidth = Math.max(1.5, targetWidth * 0.004);
+        ctx.setLineDash([6, 5]);
+
+        const ovalCenterX = targetWidth / 2;
+        const ovalCenterY = targetHeight * 0.47;
+        ctx.beginPath();
+        ctx.ellipse(ovalCenterX, ovalCenterY, targetWidth * 0.27, targetHeight * 0.34, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const eyeY = targetHeight * 0.43;
+        ctx.strokeStyle = 'rgba(147, 51, 234, 0.5)';
+        ctx.beginPath();
+        ctx.moveTo(targetWidth * 0.12, eyeY);
+        ctx.lineTo(targetWidth * 0.88, eyeY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(ovalCenterX, targetHeight * 0.08);
+        ctx.lineTo(ovalCenterX, targetHeight * 0.92);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // --- RENDER A4 PRINT SHEET ---
+    function renderA4SheetToCanvas(targetCanvas, scaleFactor = 1) {
+      if (!targetCanvas) return;
+      const dims = getActiveDimensions();
+      const sheetW = Math.round(mmToPx(A4_WIDTH_MM) * scaleFactor);
+      const sheetH = Math.round(mmToPx(A4_HEIGHT_MM) * scaleFactor);
+      targetCanvas.width = sheetW;
+      targetCanvas.height = sheetH;
+
+      const ctx = targetCanvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, sheetW, sheetH);
+
+      const tileW = Math.max(20, Math.round(dims.widthPx * scaleFactor));
+      const tileH = Math.max(20, Math.round(dims.heightPx * scaleFactor));
+      const tileCanvas = document.createElement('canvas');
+      renderPassportToCanvas(tileCanvas, tileW, tileH, false);
+
+      const marginPx = Math.round(mmToPx(10) * scaleFactor);
+      const gapPx = Math.round(mmToPx(state.sheetSpacing) * scaleFactor);
+      const usableW = sheetW - marginPx * 2;
+      const usableH = sheetH - marginPx * 2 - Math.round(mmToPx(12) * scaleFactor);
+
+      const maxCols = Math.max(1, Math.floor((usableW + gapPx) / (tileW + gapPx)));
+      const maxRows = Math.max(1, Math.floor((usableH + gapPx) / (tileH + gapPx)));
+      const actualCount = Math.min(state.sheetCount, maxCols * maxRows);
+
+      const cols = Math.min(maxCols, actualCount);
+      const rows = Math.ceil(actualCount / cols);
+      const startX = Math.round((sheetW - (cols * tileW + (cols - 1) * gapPx)) / 2);
+      const startY = Math.round(marginPx + (usableH - (rows * tileH + (rows - 1) * gapPx)) / 2);
+
+      let drawn = 0;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (drawn >= actualCount) break;
+          const x = startX + c * (tileW + gapPx);
+          const y = startY + r * (tileH + gapPx);
+
+          ctx.drawImage(tileCanvas, x, y, tileW, tileH);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = Math.max(1, 1.5 * scaleFactor);
+          ctx.strokeRect(x, y, tileW, tileH);
+
+          if (state.showCutGuides) {
+            const markLen = Math.round(mmToPx(2.5) * scaleFactor);
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = Math.max(1, 2 * scaleFactor);
+
+            ctx.beginPath();
+            ctx.moveTo(x - markLen, y); ctx.lineTo(x + markLen * 0.4, y);
+            ctx.moveTo(x, y - markLen); ctx.lineTo(x, y + markLen * 0.4);
+            ctx.moveTo(x + tileW - markLen * 0.4, y); ctx.lineTo(x + tileW + markLen, y);
+            ctx.moveTo(x + tileW, y - markLen); ctx.lineTo(x + tileW, y + markLen * 0.4);
+            ctx.moveTo(x - markLen, y + tileH); ctx.lineTo(x + markLen * 0.4, y + tileH);
+            ctx.moveTo(x, y + tileH - markLen * 0.4); ctx.lineTo(x, y + tileH + markLen);
+            ctx.moveTo(x + tileW - markLen * 0.4, y + tileH); ctx.lineTo(x + tileW + markLen, y + tileH);
+            ctx.moveTo(x + tileW, y + tileH - markLen * 0.4); ctx.lineTo(x + tileW, y + tileH + markLen);
+            ctx.stroke();
+          }
+          drawn++;
+        }
+      }
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = `${Math.max(9, Math.round(28 * scaleFactor))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        `Smart Passport Photo Maker • ${dims.name} (${dims.widthMm} × ${dims.heightMm} mm) • ${actualCount} Photos • Print at 100% Scale (300 DPI A4)`,
+        sheetW / 2,
+        sheetH - Math.round(mmToPx(6) * scaleFactor)
+      );
+    }
+
+    // --- UPDATE ALL PREVIEWS & LABELS ---
+    function updateAllPreviews() {
+      const dims = getActiveDimensions();
+      document.getElementById('studio-dim-badge').textContent = `${dims.widthMm} × ${dims.heightMm} mm (${dims.widthPx} × ${dims.heightPx} px @ 300 DPI)`;
+      document.getElementById('single-preview-meta').textContent = `${dims.widthMm} × ${dims.heightMm} mm • ${dims.widthPx} × ${dims.heightPx} px`;
+      document.getElementById('sheet-preview-title').textContent = `A4 Sheet (${state.sheetCount} Photos)`;
+
+      const previewCanvas = document.getElementById('preview-canvas');
+      const aspect = dims.widthMm / dims.heightMm;
+      const previewH = 420;
+      renderPassportToCanvas(previewCanvas, Math.round(previewH * aspect), previewH, true);
+
+      const sheetCanvas = document.getElementById('sheet-canvas');
+      renderA4SheetToCanvas(sheetCanvas, 0.24);
+    }
+
+    // --- SMART BACKGROUND REMOVAL ---
+    function runSmartBackgroundRemoval() {
+      if (!state.imageElement) return;
+      const btnText = document.getElementById('btn-remove-bg-text');
+      btnText.textContent = 'Processing Edges...';
+
+      setTimeout(() => {
+        try {
+          const img = state.imageElement;
+          const maxDim = 1200;
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+
+          const offCanvas = document.createElement('canvas');
+          offCanvas.width = w;
+          offCanvas.height = h;
+          const ctx = offCanvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const data = imgData.data;
+
+          const borderSamples = [];
+          const step = Math.max(1, Math.floor(w / 40));
+          for (let x = 0; x < w; x += step) {
+            const iTop = x * 4;
+            borderSamples.push([data[iTop], data[iTop + 1], data[iTop + 2]]);
+          }
+          const yStep = Math.max(1, Math.floor(h / 40));
+          for (let y = 0; y < Math.floor(h * 0.75); y += yStep) {
+            const iLeft = (y * w) * 4;
+            borderSamples.push([data[iLeft], data[iLeft + 1], data[iLeft + 2]]);
+            const iRight = (y * w + (w - 1)) * 4;
+            borderSamples.push([data[iRight], data[iRight + 1], data[iRight + 2]]);
+          }
+
+          const minColorDist = (r, g, b) => {
+            let minD = Infinity;
+            for (let s = 0; s < borderSamples.length; s++) {
+              const dr = r - borderSamples[s][0];
+              const dg = g - borderSamples[s][1];
+              const db = b - borderSamples[s][2];
+              const d = Math.sqrt(dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11);
+              if (d < minD) minD = d;
+            }
+            return minD;
+          };
+
+          const visited = new Uint8Array(w * h);
+          const alphaMask = new Float32Array(w * h);
+          alphaMask.fill(1.0);
+          const queue = new Int32Array(w * h);
+          let head = 0, tail = 0;
+
+          const pushSeed = (x, y) => {
+            const idx = y * w + x;
+            if (!visited[idx]) {
+              visited[idx] = 1;
+              queue[tail++] = idx;
+            }
+          };
+
+          for (let x = 0; x < w; x++) pushSeed(x, 0);
+          for (let y = 0; y < h; y++) { pushSeed(0, y); pushSeed(w - 1, y); }
+
+          const hardThresh = state.bgTolerance;
+          const softThresh = state.bgTolerance + state.edgeSmoothness;
+
+          while (head < tail) {
+            const idx = queue[head++];
+            const x = idx % w;
+            const y = (idx - x) / w;
+            const p = idx * 4;
+            const dist = minColorDist(data[p], data[p + 1], data[p + 2]);
+
+            if (dist <= softThresh) {
+              alphaMask[idx] = dist <= hardThresh ? 0.0 : (dist - hardThresh) / Math.max(1, state.edgeSmoothness);
+              if (x > 0 && !visited[idx - 1]) { visited[idx - 1] = 1; queue[tail++] = idx - 1; }
+              if (x < w - 1 && !visited[idx + 1]) { visited[idx + 1] = 1; queue[tail++] = idx + 1; }
+              if (y > 0 && !visited[idx - w]) { visited[idx - w] = 1; queue[tail++] = idx - w; }
+              if (y < h - 1 && !visited[idx + w]) { visited[idx + w] = 1; queue[tail++] = idx + w; }
+            }
+          }
+
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const idx = y * w + x;
+              const avgAlpha = (alphaMask[idx] * 4 + alphaMask[idx - 1] + alphaMask[idx + 1] + alphaMask[idx - w] + alphaMask[idx + w]) / 8;
+              data[idx * 4 + 3] = Math.round(avgAlpha * 255);
+            }
+          }
+
+          ctx.putImageData(imgData, 0, 0);
+          state.processedBgCanvas = offCanvas;
+          state.bgRemoved = true;
+          if (state.selectedBgId === 'original') {
+            selectBgSwatch('white');
+          }
+          btnText.textContent = 'Re-Scan Background';
+          document.getElementById('btn-restore-bg').classList.remove('hidden');
+          document.getElementById('bg-tuning-controls').classList.remove('hidden');
+          updateAllPreviews();
+          showToast('Background removed! Select White, Blue, or Grey backdrop.', 'success');
+        } catch (err) {
+          console.error(err);
+          btnText.textContent = 'Remove Background Automatically';
+          showToast('Could not process background automatically.', 'error');
+        }
+      }, 40);
+    }
+
+    // --- LOAD IMAGE / SAMPLE PORTRAIT ---
+    function setLoadedImage(img, message) {
+      state.imageElement = img;
+      state.processedBgCanvas = null;
+      state.bgRemoved = false;
+      state.selectedBgId = 'original';
+      state.zoom = 1;
+      state.offsetX = 0;
+      state.offsetY = 0;
+      state.rotation = 0;
+      state.brightness = 100;
+      state.contrast = 100;
+      state.saturation = 100;
+      state.flipH = false;
+      state.sharpness = 0;
+      syncControlUI();
+
+      document.getElementById('upload-dropzone').classList.add('hidden');
+      document.getElementById('live-preview-stage').classList.remove('hidden');
+      document.getElementById('studio-quick-actions').classList.remove('hidden');
+      document.getElementById('studio-quick-actions').classList.add('flex');
+      document.querySelectorAll('.dl-btn').forEach((b) => (b.disabled = false));
+      document.getElementById('btn-restore-bg').classList.add('hidden');
+      document.getElementById('bg-tuning-controls').classList.add('hidden');
+      document.getElementById('btn-remove-bg-text').textContent = 'Remove Background Automatically';
+      selectBgSwatch('original');
+
+      updateAllPreviews();
+      showToast(message, 'success');
+    }
+
+    function processUploadedFile(file) {
+      if (!file) return;
+      const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+      if (!validTypes.includes(file.type)) {
+        showToast('Please upload a valid JPG, JPEG, PNG, or WEBP image.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => setLoadedImage(img, 'Photo loaded! Adjust framing or remove background.');
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadSamplePortrait() {
+      const sampleCanvas = document.createElement('canvas');
+      sampleCanvas.width = 800;
+      sampleCanvas.height = 1000;
+      const ctx = sampleCanvas.getContext('2d');
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 800, 1000);
+      bgGrad.addColorStop(0, '#cbd5e1');
+      bgGrad.addColorStop(1, '#94a3b8');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 800, 1000);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.ellipse(400, 960, 290, 230, 0, Math.PI, 0);
+      ctx.fill();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(310, 750);
+      ctx.lineTo(400, 890);
+      ctx.lineTo(490, 750);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#e0ac69';
+      ctx.fillRect(345, 620, 110, 160);
+
+      ctx.fillStyle = '#f1c27d';
+      ctx.beginPath();
+      ctx.ellipse(400, 460, 145, 190, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#1f2937';
+      ctx.beginPath();
+      ctx.ellipse(400, 355, 155, 125, 0, Math.PI, 0);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(265, 410, 25, 0, Math.PI * 2);
+      ctx.arc(535, 410, 25, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#111827';
+      ctx.beginPath();
+      ctx.arc(342, 445, 13, 0, Math.PI * 2);
+      ctx.arc(458, 445, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(345, 441, 4, 0, Math.PI * 2);
+      ctx.arc(461, 441, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#1f2937';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(315, 418);
+      ctx.quadraticCurveTo(342, 408, 370, 418);
+      ctx.moveTo(430, 418);
+      ctx.quadraticCurveTo(458, 408, 485, 418);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#c68642';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(400, 450);
+      ctx.lineTo(392, 505);
+      ctx.lineTo(408, 508);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#9a5b4a';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(365, 555);
+      ctx.quadraticCurveTo(400, 565, 435, 555);
+      ctx.stroke();
+
+      const img = new Image();
+      img.onload = () => setLoadedImage(img, 'Sample studio portrait loaded!');
+      img.src = sampleCanvas.toDataURL('image/png');
+    }
+
+    // --- SYNC UI SLIDERS & LABELS ---
+    function syncControlUI() {
+      document.getElementById('slider-zoom').value = state.zoom;
+      document.getElementById('label-zoom').textContent = `${Math.round(state.zoom * 100)}%`;
+      document.getElementById('slider-rotation').value = state.rotation;
+      document.getElementById('label-rotation').textContent = `${state.rotation}°`;
+      document.getElementById('slider-brightness').value = state.brightness;
+      document.getElementById('label-brightness').textContent = `${state.brightness}%`;
+      document.getElementById('slider-contrast').value = state.contrast;
+      document.getElementById('label-contrast').textContent = `${state.contrast}%`;
+      document.getElementById('slider-saturation').value = state.saturation;
+      document.getElementById('label-saturation').textContent = `${state.saturation}%`;
+      document.getElementById('slider-sharpness').value = state.sharpness;
+      document.getElementById('label-sharpness').textContent = `${state.sharpness}%`;
+
+      const flipBtn = document.getElementById('btn-flip-h');
+      if (state.flipH) {
+        flipBtn.className = 'py-2 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer border-indigo-600 bg-indigo-600 text-white';
+      } else {
+        flipBtn.className = 'py-2 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200';
+      }
+    }
+
+    function selectBgSwatch(bgId) {
+      state.selectedBgId = bgId;
+      document.querySelectorAll('.bg-swatch-btn').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-bg-id') === bgId;
+        btn.className = `bg-swatch-btn p-2.5 rounded-2xl border text-left flex items-center gap-2.5 transition-all cursor-pointer ${
+          isSelected
+            ? 'border-indigo-600 bg-indigo-50/60 ring-2 ring-indigo-500/20 dark:border-indigo-500 dark:bg-indigo-950/60'
+            : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800/70'
+        }`;
+      });
+      const customPickerRow = document.getElementById('custom-bg-picker-row');
+      if (bgId === 'custom') {
+        customPickerRow.classList.remove('hidden');
+        customPickerRow.classList.add('flex');
+      } else {
+        customPickerRow.classList.add('hidden');
+        customPickerRow.classList.remove('flex');
+      }
+    }
+
+    // --- VIEW MODE (PHONE / COMPUTER) & THEME TOGGLE ---
+    function applyViewMode(mode) {
+      state.viewMode = mode;
+      const section = document.getElementById('photo-maker');
+      const shell = document.getElementById('studio-shell');
+      const grid = document.getElementById('studio-grid');
+      const controlsCol = document.getElementById('studio-controls-col');
+      const previewCol = document.getElementById('studio-preview-col');
+      const previewCards = document.getElementById('preview-cards-grid');
+      const dlGrid = document.getElementById('download-buttons-grid');
+      const title = document.getElementById('studio-title');
+      const dimBadge = document.getElementById('studio-dim-badge');
+
+      const activeBtnCls = 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-sm';
+      const inactiveBtnCls = 'text-slate-600 dark:text-slate-400';
+
+      if (mode === 'phone') {
+        section.className = 'py-4 sm:py-10 px-2 sm:px-6 lg:px-8 mx-auto max-w-[430px] transition-all duration-300';
+        shell.className = 'border shadow-xl overflow-hidden transition-all duration-300 rounded-[2rem] sm:rounded-[2.5rem] border-[4px] sm:border-[6px] border-slate-900 bg-white shadow-slate-300/80 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/60';
+        grid.className = 'grid grid-cols-1';
+        controlsCol.className = 'order-2 border-t p-4 space-y-5 transition-colors bg-white border-slate-200/80 dark:bg-slate-900 dark:border-slate-800';
+        previewCol.className = 'order-1 p-4 flex flex-col justify-between transition-colors bg-slate-50/60 dark:bg-slate-950/60';
+        previewCards.className = 'grid grid-cols-1 gap-4 items-center';
+        dlGrid.className = 'grid grid-cols-2 gap-2';
+        title.textContent = 'Phone Studio';
+        dimBadge.classList.add('hidden');
+        dimBadge.classList.remove('sm:inline-flex');
+
+        document.getElementById('btn-mode-phone-desktop').className = `px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${activeBtnCls}`;
+        document.getElementById('btn-mode-pc-desktop').className = `px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${inactiveBtnCls}`;
+        document.getElementById('btn-mode-phone-mobile').className = `px-2 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all ${activeBtnCls}`;
+        document.getElementById('btn-mode-pc-mobile').className = `px-2 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all ${inactiveBtnCls}`;
+      } else {
+        section.className = 'py-4 sm:py-10 px-2 sm:px-6 lg:px-8 mx-auto max-w-7xl transition-all duration-300';
+        shell.className = 'border shadow-xl overflow-hidden transition-all duration-300 rounded-3xl bg-white border-slate-200/80 shadow-slate-200/50 dark:bg-slate-900 dark:border-slate-800 dark:shadow-black/40';
+        grid.className = 'grid grid-cols-1 lg:grid-cols-12';
+        controlsCol.className = 'lg:col-span-5 border-b lg:border-b-0 lg:border-r p-4 sm:p-6 space-y-6 transition-colors bg-white border-slate-200/80 dark:bg-slate-900 dark:border-slate-800';
+        previewCol.className = 'lg:col-span-7 p-4 sm:p-8 flex flex-col justify-between transition-colors bg-slate-50/60 dark:bg-slate-950/60';
+        previewCards.className = 'grid grid-cols-1 md:grid-cols-2 gap-6 items-center';
+        dlGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5';
+        title.textContent = 'Passport Studio Workspace';
+        dimBadge.classList.remove('hidden');
+        dimBadge.classList.add('sm:inline-flex');
+
+        document.getElementById('btn-mode-pc-desktop').className = `px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${activeBtnCls}`;
+        document.getElementById('btn-mode-phone-desktop').className = `px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${inactiveBtnCls}`;
+        document.getElementById('btn-mode-pc-mobile').className = `px-2 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all ${activeBtnCls}`;
+        document.getElementById('btn-mode-phone-mobile').className = `px-2 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all ${inactiveBtnCls}`;
+      }
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      const iconName = state.darkMode ? 'sun' : 'moon';
+      document.getElementById('theme-icon-desktop').setAttribute('data-lucide', iconName);
+      document.getElementById('theme-icon-mobile').setAttribute('data-lucide', iconName);
+      document.getElementById('theme-label-desktop').textContent = state.darkMode ? 'Light' : 'Dark';
+      lucide.createIcons();
+    }
+
+    // --- EVENT LISTENERS ---
+    document.getElementById('btn-theme-desktop').addEventListener('click', toggleDarkMode);
+    document.getElementById('btn-theme-mobile').addEventListener('click', toggleDarkMode);
+    document.getElementById('btn-mode-phone-desktop').addEventListener('click', () => applyViewMode('phone'));
+    document.getElementById('btn-mode-pc-desktop').addEventListener('click', () => applyViewMode('computer'));
+    document.getElementById('btn-mode-phone-mobile').addEventListener('click', () => applyViewMode('phone'));
+    document.getElementById('btn-mode-pc-mobile').addEventListener('click', () => applyViewMode('computer'));
+
+    document.getElementById('btn-mobile-menu').addEventListener('click', () => {
+      document.getElementById('mobile-nav-drawer').classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => document.getElementById('mobile-nav-drawer').classList.add('hidden'));
+    });
+
+    // File Upload & Dropzone
+    document.getElementById('file-input').addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        processUploadedFile(e.target.files[0]);
+        e.target.value = '';
+      }
+    });
+    const dropzone = document.getElementById('upload-dropzone');
+    dropzone.addEventListener('dragover', (e) => e.preventDefault());
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) processUploadedFile(e.dataTransfer.files[0]);
+    });
+
+    document.getElementById('btn-hero-sample').addEventListener('click', () => {
+      loadSamplePortrait();
+      scrollToEditor();
+    });
+    document.getElementById('btn-dropzone-sample').addEventListener('click', (e) => {
+      e.stopPropagation();
+      loadSamplePortrait();
+    });
+
+    // Reset & Delete
+    document.getElementById('btn-reset-all').addEventListener('click', () => {
+      state.zoom = 1; state.offsetX = 0; state.offsetY = 0; state.rotation = 0;
+      state.brightness = 100; state.contrast = 100; state.saturation = 100;
+      state.flipH = false; state.sharpness = 0; state.borderWidth = 0; state.showStamp = false;
+      state.bgRemoved = false; state.processedBgCanvas = null;
+      selectBgSwatch('original');
+      syncControlUI();
+      updateAllPreviews();
+      showToast('All photo edits reset to original.', 'success');
+    });
+
+    document.getElementById('btn-delete-photo').addEventListener('click', () => {
+      state.imageElement = null;
+      state.processedBgCanvas = null;
+      state.bgRemoved = false;
+      document.getElementById('upload-dropzone').classList.remove('hidden');
+      document.getElementById('live-preview-stage').classList.add('hidden');
+      document.getElementById('studio-quick-actions').classList.add('hidden');
+      document.getElementById('studio-quick-actions').classList.remove('flex');
+      document.querySelectorAll('.dl-btn').forEach((b) => (b.disabled = true));
+      showToast('Photo removed.', 'success');
+    });
+
+    // Preset & Custom Size
+    document.getElementById('preset-select').addEventListener('change', (e) => {
+      state.presetId = e.target.value;
+      const customPanel = document.getElementById('custom-size-panel');
+      if (state.presetId === 'custom') {
+        customPanel.classList.remove('hidden');
+        customPanel.classList.add('grid');
+      } else {
+        customPanel.classList.add('hidden');
+        customPanel.classList.remove('grid');
+      }
+      updateAllPreviews();
+    });
+    document.getElementById('custom-width').addEventListener('input', (e) => { state.customWidth = e.target.value; updateAllPreviews(); });
+    document.getElementById('custom-height').addEventListener('input', (e) => { state.customHeight = e.target.value; updateAllPreviews(); });
+    document.getElementById('custom-unit').addEventListener('change', (e) => { state.customUnit = e.target.value; updateAllPreviews(); });
+
+    // Tabs Navigation
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetTab = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          const active = b.getAttribute('data-tab') === targetTab;
+          b.className = `tab-btn py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer ${
+            active
+              ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-400'
+              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+          }`;
+        });
+        document.querySelectorAll('.tab-panel').forEach((panel) => panel.classList.add('hidden'));
+        document.getElementById(`panel-${targetTab}`).classList.remove('hidden');
+      });
+    });
+
+    // Crop, Zoom, Move, Rotate & Tone Controls
+    document.getElementById('btn-flip-h').addEventListener('click', () => {
+      state.flipH = !state.flipH;
+      syncControlUI();
+      updateAllPreviews();
+    });
+    document.getElementById('btn-center-photo').addEventListener('click', () => {
+      state.offsetX = 0; state.offsetY = 0; state.rotation = 0;
+      syncControlUI();
+      updateAllPreviews();
+      showToast('Centered photo!', 'success');
+    });
+    document.getElementById('btn-auto-enhance').addEventListener('click', () => {
+      state.brightness = 105; state.contrast = 108; state.saturation = 104; state.sharpness = 45;
+      syncControlUI();
+      updateAllPreviews();
+      showToast('Applied Studio Auto-Enhance!', 'success');
+    });
+
+    document.getElementById('slider-zoom').addEventListener('input', (e) => {
+      state.zoom = parseFloat(e.target.value);
+      syncControlUI();
+      updateAllPreviews();
+    });
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      state.zoom = Math.max(0.4, Number((state.zoom - 0.1).toFixed(2)));
+      syncControlUI();
+      updateAllPreviews();
+    });
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      state.zoom = Math.min(3, Number((state.zoom + 0.1).toFixed(2)));
+      syncControlUI();
+      updateAllPreviews();
+    });
+
+    document.getElementById('btn-move-up').addEventListener('click', () => { state.offsetY = Math.max(-80, state.offsetY - 2); updateAllPreviews(); });
+    document.getElementById('btn-move-down').addEventListener('click', () => { state.offsetY = Math.min(80, state.offsetY + 2); updateAllPreviews(); });
+    document.getElementById('btn-move-left').addEventListener('click', () => { state.offsetX = Math.max(-80, state.offsetX - 2); updateAllPreviews(); });
+    document.getElementById('btn-move-right').addEventListener('click', () => { state.offsetX = Math.min(80, state.offsetX + 2); updateAllPreviews(); });
+    document.getElementById('btn-move-center').addEventListener('click', () => { state.offsetX = 0; state.offsetY = 0; updateAllPreviews(); });
+
+    document.getElementById('slider-rotation').addEventListener('input', (e) => {
+      state.rotation = parseInt(e.target.value, 10);
+      syncControlUI();
+      updateAllPreviews();
+    });
+    document.getElementById('btn-rot-ccw').addEventListener('click', () => {
+      state.rotation = (state.rotation - 90) % 360;
+      syncControlUI();
+      updateAllPreviews();
+    });
+    document.getElementById('btn-rot-cw').addEventListener('click', () => {
+      state.rotation = (state.rotation + 90) % 360;
+      syncControlUI();
+      updateAllPreviews();
+    });
+
+    document.getElementById('slider-brightness').addEventListener('input', (e) => { state.brightness = Number(e.target.value); syncControlUI(); updateAllPreviews(); });
+    document.getElementById('slider-contrast').addEventListener('input', (e) => { state.contrast = Number(e.target.value); syncControlUI(); updateAllPreviews(); });
+    document.getElementById('slider-saturation').addEventListener('input', (e) => { state.saturation = Number(e.target.value); syncControlUI(); updateAllPreviews(); });
+    document.getElementById('slider-sharpness').addEventListener('input', (e) => { state.sharpness = Number(e.target.value); syncControlUI(); updateAllPreviews(); });
+
+    document.getElementById('toggle-guides').addEventListener('click', () => {
+      state.showGuides = !state.showGuides;
+      document.getElementById('toggle-guides').className = `w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer ${state.showGuides ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'}`;
+      document.getElementById('toggle-guides-knob').className = `w-5 h-5 rounded-full bg-white shadow transition-transform ${state.showGuides ? 'translate-x-5' : 'translate-x-0'}`;
+      updateAllPreviews();
+    });
+
+    // Background Removal & Swatches
+    document.getElementById('btn-remove-bg').addEventListener('click', runSmartBackgroundRemoval);
+    document.getElementById('btn-restore-bg').addEventListener('click', () => {
+      state.bgRemoved = false;
+      selectBgSwatch('original');
+      document.getElementById('btn-restore-bg').classList.add('hidden');
+      document.getElementById('bg-tuning-controls').classList.add('hidden');
+      document.getElementById('btn-remove-bg-text').textContent = 'Remove Background Automatically';
+      updateAllPreviews();
+    });
+
+    let bgScanTimer = null;
+    document.getElementById('slider-bg-tolerance').addEventListener('input', (e) => {
+      state.bgTolerance = Number(e.target.value);
+      document.getElementById('label-bg-tolerance').textContent = state.bgTolerance;
+      clearTimeout(bgScanTimer);
+      bgScanTimer = setTimeout(runSmartBackgroundRemoval, 180);
+    });
+    document.getElementById('slider-bg-feather').addEventListener('input', (e) => {
+      state.edgeSmoothness = Number(e.target.value);
+      document.getElementById('label-bg-feather').textContent = `${state.edgeSmoothness}px`;
+      clearTimeout(bgScanTimer);
+      bgScanTimer = setTimeout(runSmartBackgroundRemoval, 180);
+    });
+
+    document.querySelectorAll('.bg-swatch-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const bgId = btn.getAttribute('data-bg-id');
+        if (bgId !== 'original' && !state.bgRemoved && state.imageElement) {
+          runSmartBackgroundRemoval();
+        }
+        selectBgSwatch(bgId);
+        updateAllPreviews();
+      });
+    });
+
+    document.getElementById('input-custom-bg-color').addEventListener('input', (e) => {
+      state.customBgColor = e.target.value;
+      document.getElementById('label-custom-bg-hex').textContent = state.customBgColor;
+      document.getElementById('custom-swatch-circle').style.background = state.customBgColor;
+      updateAllPreviews();
+    });
+
+    // Tools: Name/Date Stamp & Border
+    document.getElementById('toggle-stamp').addEventListener('click', () => {
+      state.showStamp = !state.showStamp;
+      document.getElementById('toggle-stamp').className = `w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer ${state.showStamp ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'}`;
+      document.getElementById('toggle-stamp-knob').className = `w-5 h-5 rounded-full bg-white shadow transition-transform ${state.showStamp ? 'translate-x-5' : 'translate-x-0'}`;
+      document.getElementById('stamp-inputs-box').classList.toggle('hidden', !state.showStamp);
+      updateAllPreviews();
+    });
+    document.getElementById('input-stamp-name').addEventListener('input', (e) => { state.stampName = e.target.value; updateAllPreviews(); });
+    document.getElementById('input-stamp-date').addEventListener('input', (e) => { state.stampDate = e.target.value; updateAllPreviews(); });
+
+    document.getElementById('slider-border-width').addEventListener('input', (e) => {
+      state.borderWidth = Number(e.target.value);
+      document.getElementById('label-border-width').textContent = state.borderWidth === 0 ? 'None' : `${state.borderWidth}px`;
+      const ctrl = document.getElementById('border-color-controls');
+      if (state.borderWidth > 0) { ctrl.classList.remove('hidden'); ctrl.classList.add('flex'); }
+      else { ctrl.classList.add('hidden'); ctrl.classList.remove('flex'); }
+      updateAllPreviews();
+    });
+    document.querySelectorAll('.border-clr-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.borderColor = btn.getAttribute('data-border-clr');
+        updateAllPreviews();
+      });
+    });
+    document.getElementById('input-border-color').addEventListener('input', (e) => { state.borderColor = e.target.value; updateAllPreviews(); });
+
+    // A4 Sheet Options
+    document.querySelectorAll('.sheet-count-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.sheetCount = Number(btn.getAttribute('data-sheet-count'));
+        document.querySelectorAll('.sheet-count-btn').forEach((b) => {
+          const active = Number(b.getAttribute('data-sheet-count')) === state.sheetCount;
+          b.className = `sheet-count-btn py-2.5 px-3 rounded-xl border text-sm font-bold transition-all cursor-pointer ${
+            active
+              ? 'border-indigo-600 bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-md shadow-indigo-500/20'
+              : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200'
+          }`;
+        });
+        updateAllPreviews();
+      });
+    });
+
+    document.getElementById('slider-sheet-spacing').addEventListener('input', (e) => {
+      state.sheetSpacing = Number(e.target.value);
+      document.getElementById('label-sheet-spacing').textContent = `${state.sheetSpacing} mm`;
+      updateAllPreviews();
+    });
+
+    document.getElementById('toggle-cut-guides').addEventListener('click', () => {
+      state.showCutGuides = !state.showCutGuides;
+      document.getElementById('toggle-cut-guides').className = `w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer ${state.showCutGuides ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'}`;
+      document.getElementById('toggle-cut-guides-knob').className = `w-5 h-5 rounded-full bg-white shadow transition-transform ${state.showCutGuides ? 'translate-x-5' : 'translate-x-0'}`;
+      updateAllPreviews();
+    });
+
+    // Interactive Mouse & Touch Panning on Preview Canvas
+    const previewCanvasEl = document.getElementById('preview-canvas');
+    function startPan(e) {
+      if (!state.imageElement) return;
+      state.isDragging = true;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      state.dragStartX = clientX;
+      state.dragStartY = clientY;
+      state.initialOffsetX = state.offsetX;
+      state.initialOffsetY = state.offsetY;
+    }
+    function movePan(e) {
+      if (!state.isDragging) return;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const rect = previewCanvasEl.getBoundingClientRect();
+      const dxPct = ((clientX - state.dragStartX) / rect.width) * 100;
+      const dyPct = ((clientY - state.dragStartY) / rect.height) * 100;
+      state.offsetX = Math.max(-80, Math.min(80, Number((state.initialOffsetX + dxPct).toFixed(1))));
+      state.offsetY = Math.max(-80, Math.min(80, Number((state.initialOffsetY + dyPct).toFixed(1))));
+      updateAllPreviews();
+    }
+    function endPan() { state.isDragging = false; }
+
+    previewCanvasEl.addEventListener('mousedown', startPan);
+    window.addEventListener('mousemove', movePan);
+    window.addEventListener('mouseup', endPan);
+    previewCanvasEl.addEventListener('touchstart', startPan, { passive: true });
+    previewCanvasEl.addEventListener('touchmove', movePan, { passive: true });
+    previewCanvasEl.addEventListener('touchend', endPan);
+
+    // --- 300 DPI DOWNLOAD HANDLERS ---
+    function downloadSingle(format) {
+      if (!state.imageElement) return;
+      const dims = getActiveDimensions();
+      const exportCanvas = document.createElement('canvas');
+      renderPassportToCanvas(exportCanvas, dims.widthPx, dims.heightPx, false);
+      const mime = format === 'png' ? 'image/png' : 'image/jpeg';
+      const link = document.createElement('a');
+      link.download = `passport-photo-${dims.widthMm}x${dims.heightMm}mm-300dpi.${format}`;
+      link.href = exportCanvas.toDataURL(mime, 0.98);
+      link.click();
+      showToast(`Downloaded 300 DPI ${format.toUpperCase()} (${dims.widthPx}×${dims.heightPx}px)!`, 'success');
+    }
+
+    document.getElementById('btn-dl-jpg').addEventListener('click', () => downloadSingle('jpg'));
+    document.getElementById('btn-dl-png').addEventListener('click', () => downloadSingle('png'));
+
+    document.getElementById('btn-dl-sheet-jpg').addEventListener('click', () => {
+      if (!state.imageElement) return;
+      const fullA4 = document.createElement('canvas');
+      renderA4SheetToCanvas(fullA4, 1.0);
+      const link = document.createElement('a');
+      link.download = `A4-passport-sheet-${state.sheetCount}-photos-300dpi.jpg`;
+      link.href = fullA4.toDataURL('image/jpeg', 0.96);
+      link.click();
+      showToast('Downloaded 300 DPI A4 Sheet (JPG)!', 'success');
+    });
+
+    document.getElementById('btn-dl-sheet-pdf').addEventListener('click', () => {
+      if (!state.imageElement) return;
+      const pdfBtnText = document.getElementById('btn-dl-pdf-text');
+      pdfBtnText.textContent = 'Building PDF...';
+
+      setTimeout(() => {
+        try {
+          const fullA4 = document.createElement('canvas');
+          renderA4SheetToCanvas(fullA4, 1.0);
+          const imgData = fullA4.toDataURL('image/jpeg', 0.95);
+
+          if (window.jspdf && window.jspdf.jsPDF) {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+            pdf.addImage(imgData, 'JPEG', 0, 0, A4_WIDTH_MM, A4_HEIGHT_MM);
+            pdf.save(`A4-passport-sheet-${state.sheetCount}-photos-300dpi.pdf`);
+            showToast('Downloaded print-ready 300 DPI A4 PDF sheet!', 'success');
+          } else {
+            const link = document.createElement('a');
+            link.download = `A4-passport-sheet-${state.sheetCount}-photos-300dpi.jpg`;
+            link.href = imgData;
+            link.click();
+            showToast('Downloaded 300 DPI A4 Print Sheet!', 'success');
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('Error generating PDF. Please try again.', 'error');
+        } finally {
+          pdfBtnText.textContent = 'A4 Sheet PDF';
+        }
+      }, 60);
+    });
+
+    // Apply initial responsive mode
+    applyViewMode(state.viewMode);
+  </script>
+</body>
+</html>
